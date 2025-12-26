@@ -1,2 +1,3 @@
 # hdl-projects
-Verilog and VHDL digital design projects including FSMs, FIFO, RAM, and ALU
+Verilog and VHDL HDL projects with testbenches and waveforms
+
