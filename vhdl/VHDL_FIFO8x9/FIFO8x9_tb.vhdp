@@ -1,0 +1,100 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity FIFO8x9_tb is
+end FIFO8x9_tb;
+
+architecture behavior of FIFO8x9_tb is
+
+    -- Component declaration
+    component FIFO8x9
+        port(
+            clk, rst       : in std_logic;
+            RdPtrClr, WrPtrClr : in std_logic;
+            RdInc, WrInc   : in std_logic;
+            DataIn         : in std_logic_vector(8 downto 0);
+            DataOut        : out std_logic_vector(8 downto 0);
+            rden, wren     : in std_logic
+        );
+    end component;
+
+    -- Testbench signals
+    signal clk_tb        : std_logic := '0';
+    signal rst_tb        : std_logic := '0';
+    signal RdPtrClr_tb   : std_logic := '0';
+    signal WrPtrClr_tb   : std_logic := '0';
+    signal RdInc_tb      : std_logic := '0';
+    signal WrInc_tb      : std_logic := '0';
+    signal rden_tb       : std_logic := '0';
+    signal wren_tb       : std_logic := '0';
+    signal DataIn_tb     : std_logic_vector(8 downto 0) := (others => '0');
+    signal DataOut_tb    : std_logic_vector(8 downto 0);
+
+    constant clk_period : time := 10 ns;
+
+begin
+
+    -- Instantiate FIFO (Unit Under Test)
+    UUT: FIFO8x9
+        port map (
+            clk       => clk_tb,
+            rst       => rst_tb,
+            RdPtrClr  => RdPtrClr_tb,
+            WrPtrClr  => WrPtrClr_tb,
+            RdInc     => RdInc_tb,
+            WrInc     => WrInc_tb,
+            DataIn    => DataIn_tb,
+            DataOut   => DataOut_tb,
+            rden      => rden_tb,
+            wren      => wren_tb
+        );
+
+    -- Clock generation
+    clk_process : process
+    begin
+        clk_tb <= '0';
+        wait for clk_period/2;
+        clk_tb <= '1';
+        wait for clk_period/2;
+    end process;
+
+    -- Stimulus process
+    stim_proc : process
+    begin
+        -- Apply reset
+        rst_tb <= '1';
+        wait for clk_period;
+        rst_tb <= '0';
+
+        -- Clear pointers
+        WrPtrClr_tb <= '1';
+        RdPtrClr_tb <= '1';
+        wait for clk_period;
+        WrPtrClr_tb <= '0';
+        RdPtrClr_tb <= '0';
+
+        -- Write data into FIFO
+        wren_tb <= '1';
+        WrInc_tb <= '1';
+
+        DataIn_tb <= "000000001"; wait for clk_period;
+        DataIn_tb <= "000000010"; wait for clk_period;
+        DataIn_tb <= "000000011"; wait for clk_period;
+
+        wren_tb <= '0';
+        WrInc_tb <= '0';
+
+        -- Read data from FIFO
+        rden_tb <= '1';
+        RdInc_tb <= '1';
+        wait for clk_period * 3;
+
+        rden_tb <= '0';
+        RdInc_tb <= '0';
+
+        -- End simulation
+        wait;
+    end process;
+
+end behavior;

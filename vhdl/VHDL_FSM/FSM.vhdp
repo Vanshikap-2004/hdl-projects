@@ -1,0 +1,82 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity find_errors_tb is
+end find_errors_tb;
+
+architecture tb of find_errors_tb is
+
+    -- Component declaration
+    component find_errors
+        port(
+            clk : in std_logic;
+            rst : in std_logic;
+            a   : in bit_vector(0 to 3);
+            c   : in bit_vector(5 downto 0);
+            b   : out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    -- Testbench signals
+    signal clk : std_logic := '0';
+    signal rst : std_logic := '1';
+    signal a   : bit_vector(0 to 3) := "0000";
+    signal c   : bit_vector(5 downto 0) := "000000";
+    signal b   : std_logic_vector(3 downto 0);
+
+begin
+
+    -- Instantiate the DUT (Device Under Test)
+    DUT: find_errors
+        port map(
+            clk => clk,
+            rst => rst,
+            a   => a,
+            c   => c,
+            b   => b
+        );
+
+    ------------------------------------------------
+    -- Clock generation (10 ns period)
+    ------------------------------------------------
+    clk_process : process
+    begin
+        clk <= '0';
+        wait for 5 ns;
+        clk <= '1';
+        wait for 5 ns;
+    end process;
+
+    ------------------------------------------------
+    -- Stimulus process
+    ------------------------------------------------
+    stim_proc : process
+    begin
+        -- Apply reset
+        rst <= '1';
+        wait for 10 ns;
+        rst <= '0';
+
+        -- IDLE state (c ≠ 111111)
+        a <= "1010";
+        c <= "000000";
+        wait for 20 ns;
+
+        -- Move to PASS state
+        c <= "111111";
+        a <= "1100";
+        wait for 20 ns;
+
+        -- Stay in PASS state
+        a <= "0011";
+        wait for 20 ns;
+
+        -- Return to IDLE state
+        c <= "000001";
+        wait for 20 ns;
+
+        -- End simulation
+        wait;
+    end process;
+
+end tb;

@@ -1,0 +1,84 @@
+LIBRARY IEEE;
+USE IEEE.STD_LOGIC_1164.ALL;
+USE IEEE.NUMERIC_STD.ALL;
+
+ENTITY ALU_tb IS
+END ALU_tb;
+
+ARCHITECTURE behavior OF ALU_tb IS
+
+    -- Component declaration of ALU
+    COMPONENT ALU
+        PORT(
+            Op_code : IN  STD_LOGIC_VECTOR(2 DOWNTO 0);
+            A, B    : IN  STD_LOGIC_VECTOR(31 DOWNTO 0);
+            Y       : OUT STD_LOGIC_VECTOR(31 DOWNTO 0)
+        );
+    END COMPONENT;
+
+    -- Testbench signals
+    SIGNAL Op_code_tb : STD_LOGIC_VECTOR(2 DOWNTO 0);
+    SIGNAL A_tb, B_tb : STD_LOGIC_VECTOR(31 DOWNTO 0);
+    SIGNAL Y_tb       : STD_LOGIC_VECTOR(31 DOWNTO 0);
+
+BEGIN
+
+    -- Instantiate the ALU (Unit Under Test)
+    UUT: ALU
+        PORT MAP (
+            Op_code => Op_code_tb,
+            A       => A_tb,
+            B       => B_tb,
+            Y       => Y_tb
+        );
+
+    -- Stimulus process
+    stim_proc: PROCESS
+    BEGIN
+        -- Initialize inputs
+        A_tb <= x"00000005"; -- 5
+        B_tb <= x"00000003"; -- 3
+
+        -- Pass A
+        Op_code_tb <= "000";
+        WAIT FOR 10 ns;
+
+        -- Add A + B
+        Op_code_tb <= "001";
+        WAIT FOR 10 ns;
+
+        -- Subtract A - B
+        Op_code_tb <= "010";
+        WAIT FOR 10 ns;
+
+        -- AND
+        Op_code_tb <= "011";
+        WAIT FOR 10 ns;
+
+        -- OR
+        Op_code_tb <= "100";
+        WAIT FOR 10 ns;
+
+        -- Increment A
+        Op_code_tb <= "101";
+        WAIT FOR 10 ns;
+
+        -- Decrement A
+        Op_code_tb <= "110";
+        WAIT FOR 10 ns;
+
+        -- Pass B
+        Op_code_tb <= "111";
+        WAIT FOR 10 ns;
+
+        -- Change inputs and repeat (optional)
+        A_tb <= x"0000000A"; -- 10
+        B_tb <= x"00000002"; -- 2
+        Op_code_tb <= "001"; -- Add
+        WAIT FOR 10 ns;
+
+        -- End simulation
+        WAIT;
+    END PROCESS;
+
+END behavior;

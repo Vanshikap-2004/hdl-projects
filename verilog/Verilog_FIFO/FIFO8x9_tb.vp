@@ -1,0 +1,59 @@
+`timescale 1ns/1ps
+
+module FIFO8x9_tb;
+
+  // Testbench signals
+  reg clk, rst;
+  reg RdPtrClr, WrPtrClr;
+  reg RdInc, WrInc;
+  reg [8:0] DataIn;
+  reg rden, wren;
+  wire [8:0] DataOut;
+
+  // Instantiate FIFO
+  FIFO8x9 uut (
+    .clk(clk),
+    .rst(rst),
+    .RdPtrClr(RdPtrClr),
+    .WrPtrClr(WrPtrClr),
+    .RdInc(RdInc),
+    .WrInc(WrInc),
+    .DataIn(DataIn),
+    .DataOut(DataOut),
+    .rden(rden),
+    .wren(wren)
+  );
+
+  // Clock generation
+  always #5 clk = ~clk;
+
+  initial begin
+    // Initialize signals
+    clk = 0;
+    rst = 1;
+    RdPtrClr = 0;
+    WrPtrClr = 0;
+    RdInc = 0;
+    WrInc = 0;
+    DataIn = 9'b0;
+    rden = 0;
+    wren = 0;
+
+    // Apply reset
+    #10 rst = 0;
+
+    // Write data into FIFO
+    #10 wren = 1; WrInc = 1; DataIn = 9'd10;
+    #10 DataIn = 9'd20;
+    #10 DataIn = 9'd30;
+    #10 wren = 0; WrInc = 0;
+
+    // Read data from FIFO
+    #10 rden = 1; RdInc = 1;
+    #30 rden = 0; RdInc = 0;
+
+    // End simulation
+    #20 $stop;
+  end
+
+endmodule

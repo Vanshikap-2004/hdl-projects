@@ -1,0 +1,44 @@
+`timescale 1ns/1ps
+
+module FSM_tb;
+
+  // Testbench signals
+  reg In1;
+  reg RST;
+  reg CLK;
+  wire Out1;
+
+  // Instantiate the FSM (Unit Under Test)
+  FSM uut (
+    .In1(In1),
+    .RST(RST),
+    .CLK(CLK),
+    .Out1(Out1)
+  );
+
+  // Clock generation (10 ns period)
+  always #5 CLK = ~CLK;
+
+  initial begin
+    // Initialize signals
+    CLK = 0;
+    RST = 0;
+    In1 = 0;
+
+    // Apply reset
+    #10 RST = 1;    // Release reset
+
+    // Apply input sequences
+    #10 In1 = 1;    // A -> B
+    #10 In1 = 0;    // B -> C
+    #10 In1 = 1;    // C -> A
+    #10 In1 = 0;    // A -> A
+    #10 In1 = 1;    // A -> B
+    #10 In1 = 1;    // B -> B
+    #10 In1 = 0;    // B -> C
+
+    // End simulation
+    #20 $stop;
+  end
+
+endmodule

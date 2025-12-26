@@ -1,0 +1,60 @@
+`timescale 1ns/1ps
+
+module ALU_tb;
+
+  // Testbench signals
+  reg  [2:0]  Op_code;
+  reg  [31:0] A, B;
+  wire [31:0] Y;
+
+  // Instantiate the ALU (Unit Under Test)
+  ALU uut (
+    .Op_code(Op_code),
+    .A(A),
+    .B(B),
+    .Y(Y)
+  );
+
+  initial begin
+    // Initialize inputs
+    A = 32'd10;
+    B = 32'd5;
+    Op_code = 3'b000;
+
+    // Pass A
+    #10 Op_code = 3'b000;
+
+    // Add
+    #10 Op_code = 3'b001;
+
+    // Subtract
+    #10 Op_code = 3'b010;
+
+    // AND
+    #10 Op_code = 3'b011;
+
+    // OR
+    #10 Op_code = 3'b100;
+
+    // Increment A
+    #10 Op_code = 3'b101;
+
+    // Decrement A
+    #10 Op_code = 3'b110;
+
+    // Pass B
+    #10 Op_code = 3'b111;
+
+    // Change inputs and repeat
+    #10 A = 32'd20; 
+        B = 32'd3;
+        Op_code = 3'b001;   // Add
+
+    #10 Op_code = 3'b010;   // Subtract
+
+    #20 $stop;              // End simulation
+  end
+
+endmodule
+
+
